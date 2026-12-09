@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Настройка расписания</h2>
+</div>
+
+<form method="POST" action="{{ url_for('main.schedule_setup') }}">
+    <div class="row">
+        <!-- Четная неделя (Синяя) -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Четная неделя (Синяя)</h5>
+                </div>
+                <div class="card-body">
+                    {% set days = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'] %}
+                    {% for day_name in days %}
+                    {% set day_idx = loop.index0 %}
+                    <div class="mb-3 border-bottom pb-2">
+                        <strong>{{ day_name }}</strong>
+                        {% for pair_num in range(1, 8) %}
+                        {% set existing = lessons|selectattr('week_type', 'equalto', 'blue')|selectattr('day_of_week', 'equalto', day_idx)|selectattr('pair_number', 'equalto', pair_num)|first %}
+                        <div class="input-group input-group-sm mt-1">
+                            <span class="input-group-text">{{ pair_num }} пара</span>
+                            <input type="text" name="blue_{{ day_idx }}_{{ pair_num }}" class="form-control"
+                                   value="{{ existing.subject_name if existing else '' }}" placeholder="Название пары">
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Нечетная неделя (Красная) -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">Нечетная неделя (Красная)</h5>
+                </div>
+                <div class="card-body">
+                    {% for day_name in days %}
+                    {% set day_idx = loop.index0 %}
+                    <div class="mb-3 border-bottom pb-2">
+                        <strong>{{ day_name }}</strong>
+                        {% for pair_num in range(1, 8) %}
+                        {% set existing = lessons|selectattr('week_type', 'equalto', 'red')|selectattr('day_of_week', 'equalto', day_idx)|selectattr('pair_number', 'equalto', pair_num)|first %}
+                        <div class="input-group input-group-sm mt-1">
+                            <span class="input-group-text">{{ pair_num }} пара</span>
+                            <input type="text" name="red_{{ day_idx }}_{{ pair_num }}" class="form-control" 
+                                   value="{{ existing.subject_name if existing else '' }}" placeholder="Название пары">
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="text-center mb-5">
+        <button type="submit" class="btn btn-success btn-lg px-5">Сохранить расписание</button>
+    </div>
+</form>
+{% endblock %}

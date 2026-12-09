@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-4">
+        <div class="card shadow">
+            <div class="card-body">
+                <h3 class="card-title text-center mb-4">Вход в систему</h3>
+                <form method="POST" action="{{ url_for('auth.login') }}">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Пароль</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Войти</button>
+                </form>
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('auth.register') }}">Регистрация по приглашению</a><br><br>
+                    <!-- ССЫЛКА НА ПЕРВИЧНУЮ НАСТРОЙКУ -->
+                    <small><a href="{{ url_for('auth.setup') }}" class="text-muted">Создать группу (для старост)</a></small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

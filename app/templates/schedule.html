@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Журнал посещаемости</h2>
+    <div class="d-flex align-items-center">
+        <!-- Кнопки листания недель -->
+        <a href="{{ url_for('main.schedule', offset=offset-1) }}" class="btn btn-sm btn-outline-secondary me-2">← Пред. неделя</a>
+
+        <span class="badge {% if week_type == 'blue' %}bg-primary{% else %}bg-danger{% endif %} fs-6 mx-2">
+            {% if week_type == 'blue' %}Четная (Синяя){% else %}Нечетная (Красная){% endif %} неделя
+        </span>
+
+        <a href="{{ url_for('main.schedule', offset=offset+1) }}" class="btn btn-sm btn-outline-secondary ms-2 me-3">След. неделя →</a>
+
+        {% if current_user.role == 'starosta' %}
+        <a href="{{ url_for('main.schedule_setup') }}" class="btn btn-primary">Настроить пары</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-sm text-center align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th rowspan="2" class="align-middle" style="min-width: 150px;">Студент</th>
+                {% for day in days %}
+                <th colspan="{{ day.lessons|length if day.lessons else 1 }}">{{ day.name }}, {{ day.date.strftime('%d.%m') }}</th>
+                {% endfor %}
+            </tr>
+            <tr>
+                {% for day in days %}
+                    {% if day.lessons %}
+                        {% for lesson in day.lessons %}
+                        <!-- Выводим номер и название пары -->
+                        <th>{{ lesson.pair_number }}. {{ lesson.subject_name }}</th>
+                        {% endfor %}
+                    {% else %}
+                        <th class="text-muted">Нет пар</th>
+                    {% endif %}
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% if students %}
+                {% for student in students %}
+                <tr>
+                    <td class="text-start">{{ student.full_name }}</td>
+                    {% for day in days %}
+                        {% if day.lessons %}
+                            {% for lesson in day.lessons %}
+                            <td>
+                                <!-- Проверяем, есть ли уже сохраненная галочка -->
+                                {% set is_checked = day.attendances.get((student.id, lesson.id), False) %}
+                                <input type="checkbox" class="form-check-input attendance-checkbox"
+                                       data-student="{{ student.id }}"
+                                       data-date="{{ day.date.strftime('%Y-%m-%d') }}"
+                                       data-lesson="{{ lesson.id }}"
+                                       {% if is_checked %}checked{% endif %}>
+                            </td>
+                            {% endfor %}
+                        {% else %}
+                            <td></td>
+                        {% endif %}
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="20" class="text-muted py-3">Студенты не найдены.</td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const checkboxes = document.querySelectorAll('.attendance-checkbox');
+
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const studentId = this.getAttribute('data-student');
+            const date = this.getAttribute('data-date');
+            const lessonId = this.getAttribute('data-lesson');
+            const isPresent = this.checked;
+
+            // Отправляем данные на сервер без перезагрузки страницы
+            fetch('/api/attendance', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    student_id: studentId,
+                    date: date,
+                    lesson_id: lessonId,
+                    is_present: isPresent
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert('Ошибка: ' + data.error);
+                    this.checked = !isPresent; // Откатываем, если ошибка
+                }
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

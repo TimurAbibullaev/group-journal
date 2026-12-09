@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4">Настройки группы</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('main.settings') }}">
+                    <div class="mb-3">
+                        <label class="form-label">Название группы</label>
+                        <input type="text" name="group_name" class="form-control" value="{{ current_user.group.name }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">С какой недели начался семестр?</label>
+                        <select name="start_week" class="form-select">
+                            <option value="blue" {% if current_user.group.start_week == 'blue' %}selected{% endif %}>Синяя (Четная)</option>
+                            <option value="red" {% if current_user.group.start_week == 'red' %}selected{% endif %}>Красная (Нечетная)</option>
+                        </select>
+                        <div class="form-text">Это повлияет на то, какие пары будут отображаться в журнале.</div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

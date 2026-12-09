@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Успеваемость группы</h2>
+</div>
+
+{% if not students or not subjects %}
+    <div class="alert alert-info">Нет данных для отображения. Добавьте студентов и предметы с работами.</div>
+{% else %}
+<div class="table-responsive">
+    <table class="table table-bordered table-sm text-center align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th rowspan="2" class="align-middle" style="min-width: 150px;">Студент</th>
+                {% for subject in subjects %}
+                    {% if subject.works %}
+                    <th colspan="{{ subject.works|length }}">{{ subject.name }}</th>
+                    {% endif %}
+                {% endfor %}
+            </tr>
+            <tr>
+                {% for subject in subjects %}
+                    {% for work in subject.works %}
+                    <th style="font-weight: normal; font-size: 0.9em;">{{ work.title }}</th>
+                    {% endfor %}
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <td class="text-start">{{ student.full_name }}</td>
+                {% for subject in subjects %}
+                    {% for work in subject.works %}
+                        {% set mark = work.student_marks|selectattr('user_id', 'equalto', student.id)|first %}
+                        <td>
+                            {% if mark and mark.is_done %}
+                                {% if work.grade_type == 'pass' %}
+                                    <span class="text-success fw-bold">З</span>
+                                {% else %}
+                                    <span class="text-success fw-bold">{{ mark.score }}</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    {% endfor %}
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

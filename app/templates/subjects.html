@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Предметы и работы</h2>
+</div>
+
+{% if current_user.role == 'starosta' %}
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="card-title">Добавить новый предмет</h5>
+        <form method="POST" action="{{ url_for('main.subjects') }}" class="d-flex">
+            <input type="text" name="name" class="form-control me-2" placeholder="Название предмета" required>
+            <button type="submit" class="btn btn-primary text-nowrap">Добавить</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{% if not subjects %}
+    <div class="alert alert-secondary">Пока нет ни одного предмета.</div>
+{% endif %}
+
+<div class="row">
+    {% for subject in subjects %}
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">{{ subject.name }}</h5>
+                {% if current_user.role == 'starosta' %}
+                <form method="POST" action="{{ url_for('main.delete_subject', subject_id=subject.id) }}" class="m-0">
+                    <button type="submit" class="btn btn-sm btn-outline-danger border-0" onclick="return confirm('Удалить предмет?');">✕</button>
+                </form>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush mb-3">
+                    {% for work in subject.works %}
+
+                    <!-- Логика для дедлайнов -->
+                    {% set today = now().date() %}
+                    {% set is_overdue = work.deadline and work.deadline < today %}
+                    {% set is_soon = work.deadline and not is_overdue and (work.deadline - today).days <= 7 %}
+
+                    <!-- Сама карточка работы с подсветкой -->
+                    <li class="list-group-item d-flex justify-content-between align-items-center
+                        {% if is_overdue %}bg-danger-subtle{% elif is_soon %}bg-warning-subtle{% endif %}">
+                        <div>
+                            <strong>{{ work.title }}</strong>
+                            {% if work.deadline %}
+                                <br><small class="text-muted">Дедлайн: {{ work.deadline.strftime('%d.%m.%Y') }}</small>
+                            {% endif %}
+                        </div>
+
+                        <!-- Блок для СТУДЕНТА -->
+                        {% if current_user.role == 'student' %}
+                            {% set mark = work.student_marks|selectattr('user_id', 'equalto', current_user.id)|first %}
+                            {% if work.grade_type == 'pass' %}
+                                <form method="POST" action="{{ url_for('main.mark_work', work_id=work.id) }}">
+                                    <button type="submit" class="btn btn-sm {% if mark and mark.is_done %}btn-success{% else %}btn-outline-secondary{% endif %}">
+                                        {% if mark and mark.is_done %}Сделано ✓{% else %}Отметить{% endif %}
+                                    </button>
+                                </form>
+                            {% else %}
+                                <form method="POST" action="{{ url_for('main.mark_work', work_id=work.id) }}" class="d-flex align-items-center">
+                                    <input type="number" name="score" class="form-control form-control-sm me-2" style="width: 70px;" value="{{ mark.score if mark and mark.score else '' }}" placeholder="Балл">
+                                    <button type="submit" class="btn btn-sm btn-primary">ОК</button>
+                                </form>
+                            {% endif %}
+                        <!-- Блок для СТАРОСТЫ -->
+                        {% else %}
+                            <span class="badge bg-info text-dark">
+                                {% if work.grade_type == 'pass' %}Зачет{% else %}Баллы{% endif %}
+                            </span>
+                        {% endif %}
+                    </li>
+                    {% else %}
+                    <li class="list-group-item text-muted">Работ пока нет.</li>
+                    {% endfor %}
+                </ul>
+
+                {% if current_user.role == 'starosta' %}
+                <hr>
+                <h6>Добавить работу:</h6>
+                <form method="POST" action="{{ url_for('main.add_work', subject_id=subject.id) }}">
+                    <div class="mb-2">
+                        <input type="text" name="title" class="form-control form-control-sm" placeholder="Название (Лабораторная №1)" required>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <input type="date" name="deadline" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-6">
+                            <select name="grade_type" class="form-select form-select-sm">
+                                <option value="pass">Зачет/Незачет</option>
+                                <option value="points">Баллы</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-success w-100">Добавить работу</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

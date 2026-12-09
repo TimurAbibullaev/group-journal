@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4">Личный кабинет</h2>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Мой профиль</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>ФИО:</strong> {{ current_user.full_name }}</p>
+                <p><strong>Email:</strong> {{ current_user.email }}</p>
+                <p><strong>Роль:</strong>
+                    {% if current_user.role == 'starosta' %}
+                        <span class="badge bg-danger">Староста</span>
+                    {% else %}
+                        <span class="badge bg-success">Студент</span>
+                    {% endif %}
+                </p>
+                <p><strong>Группа:</strong> {{ current_user.group.name }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="alert alert-info mt-4">
+    <strong>Внимание!</strong> Это ваш личный кабинет. Используйте меню слева для навигации.
+</div>
+{% endblock %}
