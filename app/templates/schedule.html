@@ -4,7 +4,6 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2>Журнал посещаемости</h2>
     <div class="d-flex align-items-center">
-        <!-- Кнопки листания недель -->
         <a href="{{ url_for('main.schedule', offset=offset-1) }}" class="btn btn-sm btn-outline-secondary me-2">← Пред. неделя</a>
 
         <span class="badge {% if week_type == 'blue' %}bg-primary{% else %}bg-danger{% endif %} fs-6 mx-2">
@@ -21,22 +20,33 @@
 
 <div class="table-responsive">
     <table class="table table-bordered table-sm text-center align-middle">
-        <thead class="table-dark">
+        <thead>
             <tr>
-                <th rowspan="2" class="align-middle" style="min-width: 150px;">Студент</th>
+                <th rowspan="2" class="align-middle bg-dark text-white" style="min-width: 150px; border: 1px solid #454d55;">Студент</th>
+
+                <!-- Выводим дни недели (разные цвета) -->
                 {% for day in days %}
-                <th colspan="{{ day.lessons|length if day.lessons else 1 }}">{{ day.name }}, {{ day.date.strftime('%d.%m') }}</th>
+                {% set day_colors = ['#5c6bc0', '#26a69a', '#66bb6a', '#ffa726', '#ef5350', '#ab47bc'] %}
+                <th colspan="{{ day.lessons|length if day.lessons else 1 }}"
+                    class="text-white"
+                    style="border: 1px solid #454d55;
+                           background-color: {{ day_colors[loop.index0] }};">
+                    {{ day.name }}, {{ day.date.strftime('%d.%m') }}
+                </th>
                 {% endfor %}
             </tr>
             <tr>
+                <!-- Названия пар (единый темно-серый цвет) -->
                 {% for day in days %}
                     {% if day.lessons %}
                         {% for lesson in day.lessons %}
-                        <!-- Выводим номер и название пары -->
-                        <th>{{ lesson.pair_number }}. {{ lesson.subject_name }}</th>
+                        <th class="text-white"
+                            style="border: 1px solid #5d6d7e; font-weight: normal; font-size: 0.9em; background-color: #495057;">
+                            {{ lesson.pair_number }}. {{ lesson.subject_name }}
+                        </th>
                         {% endfor %}
                     {% else %}
-                        <th class="text-muted">Нет пар</th>
+                        <th class="text-muted" style="background-color: #343a40; border: 1px solid #454d55;">Нет пар</th>
                     {% endif %}
                 {% endfor %}
             </tr>
@@ -45,12 +55,11 @@
             {% if students %}
                 {% for student in students %}
                 <tr>
-                    <td class="text-start">{{ student.full_name }}</td>
+                    <td class="text-start bg-light">{{ student.full_name }}</td>
                     {% for day in days %}
                         {% if day.lessons %}
                             {% for lesson in day.lessons %}
-                            <td>
-                                <!-- Проверяем, есть ли уже сохраненная галочка -->
+                            <td style="background-color: #ffffff;">
                                 {% set is_checked = day.attendances.get((student.id, lesson.id), False) %}
                                 <input type="checkbox" class="form-check-input attendance-checkbox"
                                        data-student="{{ student.id }}"
@@ -60,7 +69,7 @@
                             </td>
                             {% endfor %}
                         {% else %}
-                            <td></td>
+                            <td style="background-color: #f8f9fa;"></td>
                         {% endif %}
                     {% endfor %}
                 </tr>
@@ -85,7 +94,6 @@ document.addEventListener("DOMContentLoaded", function() {
             const lessonId = this.getAttribute('data-lesson');
             const isPresent = this.checked;
 
-            // Отправляем данные на сервер без перезагрузки страницы
             fetch('/api/attendance', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -100,7 +108,7 @@ document.addEventListener("DOMContentLoaded", function() {
             .then(data => {
                 if (data.error) {
                     alert('Ошибка: ' + data.error);
-                    this.checked = !isPresent; // Откатываем, если ошибка
+                    this.checked = !isPresent;
                 }
             });
         });
